@@ -1,36 +1,36 @@
-# DocuBundle Agent Guide
+# Agent guide
 
-DocuBundle exports documentation configured in `config/docs-config.json` to PDF, HTML, and Markdown. Use its CLI or MCP tools instead of scraping the source repositories separately.
+DocuBundle exports sources configured in [`config/docs-config.json`](config/docs-config.json). Prefer the CLI or MCP tools over implementing a separate downloader.
 
 ## CLI
 
-After installing the project (`python -m pip install -e .`), use `docubundle`; alternatively, from the repository root run `python export.py`.
+Install from the repository root with `python -m pip install -e .`. If the `docubundle` command is not on `PATH`, run `python export.py` instead.
 
 ```bash
-# Get source keys and display names
 docubundle list --json --no-interactive
-
-# Export Markdown without requiring wkhtmltopdf
 docubundle nextjs --save-md --no-pdf --json --no-interactive
-
-# Export Markdown and HTML; still generate PDF unless --no-pdf is specified
-docubundle nextjs --save-md --save-html --no-pdf --json --no-interactive
+docubundle nextjs --save-html --save-md --no-pdf --json --no-interactive
 ```
 
-In JSON mode, standard output contains one JSON object. Progress and diagnostics go to standard error. A successful export has `ok: true` and a `files` object with absolute output paths. A failed export has `ok: false` and an `error` message. Exit code `0` indicates success, `1` an export failure, and `2` an invalid source or CLI usage.
+In JSON mode, standard output contains a single JSON object. Progress and diagnostics go to standard error. A successful export returns `ok: true` and a `files` object containing absolute paths. A failed export returns `ok: false` and an `error` message. Exit code `0` means success, `1` means export failure, and `2` means invalid CLI usage or an unknown source.
 
 ## MCP
 
-Install MCP support with Python 3.10 or later using `python -m pip install -e ".[mcp]"`, then launch `python -m src.mcp_server` from the repository root using an MCP-compatible client's stdio transport.
+Install the optional extra with Python 3.10 or later:
+
+```bash
+python -m pip install -e ".[mcp]"
+python -m src.mcp_server
+```
+
+Run the server from the repository root with an MCP-compatible client's stdio transport.
 
 - `list_sources` returns configured source keys and display names.
-- `export_documentation` accepts `doc_key`, `save_html`, `save_md`, and `save_pdf`, and returns status plus output paths.
+- `export_documentation` accepts `doc_key`, `save_html`, `save_md`, and `save_pdf`. `save_pdf` defaults to `true`; disable it for HTML/Markdown-only exports.
 
-`save_pdf` defaults to `true`. Set it to `false` when only HTML or Markdown is needed.
+## Operational guidance
 
-## Operational Notes
-
-- Exporting clones or updates a remote Git repository and reads its documentation files. Only invoke exports for configured sources you trust.
-- An export may need network access. PDF generation additionally requires `wkhtmltopdf`; use `save_pdf: false` or `--no-pdf` for Markdown/HTML-only jobs.
-- Combined Markdown output rewrites relative links to files present in the cloned source into GitHub links. Links that cannot be resolved locally are left unchanged.
-- Run `python -m unittest discover -v` to execute the project tests.
+- Exporting clones or updates a configured remote Git repository and reads its files. Only invoke configured sources you trust.
+- Network access may be required. PDF exports also require `wkhtmltopdf`.
+- Combined Markdown exports rewrite relative links to files found in the clone. Links whose targets cannot be resolved locally are left unchanged.
+- Run `python -m unittest discover -v` after code changes.

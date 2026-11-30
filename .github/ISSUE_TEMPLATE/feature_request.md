@@ -1,23 +1,19 @@
 ---
 name: Feature request
-about: Suggest an idea for this project
-title: '[FEATURE] '
+about: Suggest an improvement to DocuBundle
+title: "[Feature] "
 labels: enhancement
-assignees: ''
+assignees: ""
 ---
 
-## Feature Description
-A clear and concise description of the feature you'd like to see.
+## Problem to solve
 
-## Use Case
-Describe the use case or problem this feature would solve.
+What are you trying to do, and what is missing today?
 
-## Proposed Solution
-If you have ideas on how to implement this, please describe them here.
+## Proposed change
 
-## Alternatives Considered
-Describe any alternative solutions or features you've considered.
+Describe the behavior or workflow you would like.
 
-## Additional Context
-Add any other context, screenshots, or examples about the feature request here.
+## Alternatives and context
 
+Mention any alternatives, examples, or documentation sources that would help evaluate the request.

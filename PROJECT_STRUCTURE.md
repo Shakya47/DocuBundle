@@ -1,81 +1,27 @@
-# Project Structure
+# Architecture
 
-This document describes the refactored project structure for multi-documentation support.
+DocuBundle separates source configuration, repository-specific behavior, and the export interfaces.
 
-## Directory Structure
+## Repository map
 
-```
-DocuBundle/
-├── config/
-│   └── docs-config.json          # Configuration for all documentation sources
-├── src/
-│   ├── __init__.py
-│   ├── core/                      # Core processing modules
-│   │   ├── __init__.py
-│   │   ├── config_loader.py      # Loads and manages documentation configurations
-│   │   ├── image_handler.py      # Handles image URL processing
-│   │   ├── markdown_processor.py  # Processes markdown/MDX content
-│   │   ├── git_handler.py        # Handles git repository operations
-│   │   ├── file_utils.py         # File utility functions
-│   │   └── pdf_generator.py      # PDF generation utilities
-│   ├── adapters/                  # Documentation source adapters
-│   │   ├── __init__.py
-│   │   ├── base_adapter.py       # Base adapter class
-│   │   ├── nextjs_adapter.py     # Next.js specific adapter
-│   │   ├── react_adapter.py      # React specific adapter
-│   │   ├── angular_adapter.py    # Angular specific adapter
-│   │   └── tanstack_adapter.py   # TanStack Query specific adapter
-│   └── cli/                       # Command-line interface
-│       ├── __init__.py
-│       └── export_cli.py         # CLI for exporting documentation
-├── export.py                      # Main entry point (new)
-├── export-docs.py                 # Legacy entry point (Next.js only)
-├── styles.css                     # PDF styling
-├── requirements.txt               # Python dependencies
-└── README.md                      # Project documentation
+```text
+config/docs-config.json   Source repositories and processing settings
+src/adapters/             Base adapter and source-specific adapters
+src/core/                 Cloning, file handling, Markdown, images, and PDF
+src/cli/                  Interactive and automation-friendly CLI
+src/mcp_server.py         Optional MCP stdio server
+tests/                    Focused Python tests
+web/                      Optional React interface
+export.py                 CLI entry point
+styles.css                PDF styling
 ```
 
-## Architecture
+## Export flow
 
-### Configuration System
+1. [`DocConfig`](src/core/config_loader.py) loads source definitions.
+2. An adapter clones or updates the configured repository and identifies documentation files.
+3. Core processors handle Markdown/MDX, frontmatter, and image references.
+4. The CLI writes requested HTML/Markdown outputs and generates a PDF unless `--no-pdf` is set.
+5. The MCP server exposes source listing and export through the same CLI service.
 
-Documentation sources are configured in `config/docs-config.json`. Each source includes:
-- Repository URL and branch
-- Documentation directory path
-- Image handling settings
-- Version detection patterns
-
-### Adapter Pattern
-
-The project uses an adapter pattern to support different documentation sources:
-
-- **BaseAdapter**: Provides common functionality for all documentation sources
-- **Specific Adapters**: Extend BaseAdapter for source-specific behavior (e.g., NextJSAdapter for image URL detection)
-
-### Core Modules
-
-- **config_loader.py**: Manages loading and accessing documentation configurations
-- **image_handler.py**: Handles image URL processing and detection
-- **markdown_processor.py**: Processes markdown/MDX with frontmatter support
-- **git_handler.py**: Handles git repository cloning with sparse checkout
-- **file_utils.py**: File system utilities
-- **pdf_generator.py**: PDF generation with wkhtmltopdf
-
-### CLI Interface
-
-The CLI supports:
-- Interactive mode: Select documentation source from a menu
-- Command-line mode: Direct export with `python export.py <doc_key>`
-- HTML export option: `--save-html` (also accepts `--html`) to export HTML
-- Markdown export option: `--save-md` to export combined Markdown
-- Agent mode: `--no-interactive` and `--json` for machine-readable results
-- MCP server: `python -m src.mcp_server` exposes source listing and export tools
-
-## Adding New Documentation Sources
-
-1. Add configuration to `config/docs-config.json`
-2. (Optional) Create a custom adapter in `src/adapters/` if special handling is needed
-3. (Optional) Add adapter mapping in `src/cli/export_cli.py`
-
-The base adapter will work for most documentation sources without modification.
-
+Most sources work with [`BaseAdapter`](src/adapters/base_adapter.py). Add a specialized adapter only when a source requires behavior the base adapter cannot provide. For setup and checks, see [CONTRIBUTING.md](CONTRIBUTING.md).

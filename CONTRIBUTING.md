@@ -1,102 +1,53 @@
-# Contributing to DocuBundle
+# Contributing
 
-Thank you for your interest in contributing to DocuBundle! This document provides guidelines and instructions for contributing.
+Thanks for helping improve DocuBundle. Bug reports, documentation fixes, new source adapters, and code contributions are welcome.
 
-## How to Contribute
+## Before opening an issue
 
-### Reporting Bugs
+Search existing issues, then include the command you ran, the documentation source key, expected behavior, actual behavior, and relevant environment details. Redact tokens and other private data from logs.
 
-If you find a bug, please open an issue with:
-- A clear, descriptive title
-- Steps to reproduce the issue
-- Expected vs. actual behavior
-- Your environment (OS, Python version, etc.)
-- Any relevant error messages or logs
+- [Report a bug](https://github.com/Shakya47/DocuBundle/issues/new?template=bug_report.md)
+- [Request a feature](https://github.com/Shakya47/DocuBundle/issues/new?template=feature_request.md)
+- [Report a security issue](SECURITY.md)
 
-### Suggesting Features
+## Development setup
 
-Feature suggestions are welcome! Please open an issue with:
-- A clear description of the feature
-- Use cases and examples
-- Any potential implementation ideas
+```bash
+git clone https://github.com/Shakya47/DocuBundle.git
+cd DocuBundle
+python -m pip install -e .
+```
 
-### Adding New Documentation Sources
+Install `wkhtmltopdf` only if you need to test PDF generation. The optional MCP server can be installed with `python -m pip install -e ".[mcp]"` (Python 3.10+).
 
-One of the easiest ways to contribute is by adding support for new documentation sources!
+## Run checks
 
-1. **Add Configuration**: Edit `config/docs-config.json` and add a new entry
-2. **Test**: Run `python export.py <your-doc-key>` to test
-3. **Create Adapter (if needed)**: If the documentation source needs special handling, create an adapter in `src/adapters/`
-4. **Submit PR**: Open a pull request with your changes
+```bash
+python -m unittest discover -v
+python -m compileall -q src tests export.py
+python export.py list --json --no-interactive
+```
 
-See the [README](README.md#adding-new-documentation-sources) for detailed instructions.
+For changes to the web interface:
 
-### Code Contributions
+```bash
+cd web
+npm ci
+npm run build
+```
 
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/your-feature-name`
-3. **Make your changes**: Follow the coding style and add tests if applicable
-4. **Test your changes**: Ensure everything works as expected
-5. **Commit your changes**: Write clear, descriptive commit messages
-6. **Push to your fork**: `git push origin feature/your-feature-name`
-7. **Open a Pull Request**: Provide a clear description of your changes
+## Adding a documentation source
 
-## Development Setup
+1. Add its repository, documentation directory, and display name to [`config/docs-config.json`](config/docs-config.json).
+2. Use the existing `BaseAdapter` behavior where possible.
+3. Add a dedicated adapter only when the source needs custom processing.
+4. Add or update tests and document any source-specific requirements.
 
-1. Clone your fork:
-   ```bash
-   git clone https://github.com/shakya47/docs-downloader.git
-   cd docs-downloader
-   ```
+## Pull requests
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+- Keep changes focused and explain the user-visible behavior.
+- Include tests for new behavior and update relevant documentation.
+- Do not include generated exports, credentials, or downloaded documentation.
+- Use the pull request template and link related issues.
 
-3. Install wkhtmltopdf (see [README](README.md#installation))
-
-4. Test your changes:
-   ```bash
-   python export.py list
-   python export.py nextjs --save-html --save-md
-   ```
-
-## Code Style
-
-- Follow PEP 8 Python style guide
-- Use meaningful variable and function names
-- Add docstrings to functions and classes
-- Keep functions focused and modular
-- Add comments for complex logic
-
-## Project Structure
-
-- `src/core/` - Core processing modules
-- `src/adapters/` - Documentation source adapters
-- `src/cli/` - Command-line interface
-- `config/` - Configuration files
-- `export.py` - Main entry point
-
-See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for more details.
-
-## Testing
-
-Before submitting a PR, please:
-- Test with at least one documentation source
-- Verify PDF generation works
-- Check that images are loaded correctly
-- Ensure no errors occur
-
-## Pull Request Process
-
-1. Update the README if needed
-2. Update CHANGELOG.md with your changes
-3. Ensure your code follows the project's style
-4. Test thoroughly
-5. Submit the PR with a clear description
-
-## Questions?
-
-Feel free to open an issue for any questions or discussions!
-
+For architecture and agent-specific workflows, see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) and [AGENTS.md](AGENTS.md).

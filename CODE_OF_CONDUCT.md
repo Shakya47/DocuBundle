@@ -1,32 +1,13 @@
-# Code of Conduct
+# Community code of conduct
 
-## Our Pledge
+DocuBundle welcomes contributors of all backgrounds and experience levels. Participate with respect, assume good intent, and help keep discussions constructive and focused on the work.
 
-We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
+Harassment, discrimination, personal attacks, deliberate intimidation, and sharing another person's private information without permission are not acceptable.
 
-## Our Standards
+## Reporting
 
-Examples of behavior that contributes to a positive environment:
+If you experience or witness behavior that conflicts with these standards, contact the maintainer privately through the [GitHub profile](https://github.com/Shakya47). Include enough context to review the incident, but avoid sharing unrelated personal or sensitive information.
 
-- Using welcoming and inclusive language
-- Being respectful of differing viewpoints and experiences
-- Gracefully accepting constructive criticism
-- Focusing on what is best for the community
-- Showing empathy towards other community members
+Maintainers will review reports and take fair, proportionate action. Reports will be handled as confidentially as practical.
 
-Examples of unacceptable behavior:
-
-- The use of sexualized language or imagery, and sexual attention or advances
-- Trolling, insulting/derogatory comments, and personal or political attacks
-- Public or private harassment
-- Publishing others' private information without explicit permission
-- Other conduct which could reasonably be considered inappropriate in a professional setting
-
-## Enforcement
-
-Project maintainers are responsible for clarifying and enforcing our standards of acceptable behavior and will take appropriate and fair corrective action in response to any instances of unacceptable behavior.
-
-## Attribution
-
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.
-
+These guidelines are adapted from the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).

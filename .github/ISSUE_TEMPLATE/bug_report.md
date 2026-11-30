@@ -1,33 +1,28 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-title: '[BUG] '
+about: Report a reproducible problem
+title: "[Bug] "
 labels: bug
-assignees: ''
+assignees: ""
 ---
 
-## Describe the bug
-A clear and concise description of what the bug is.
+## What happened?
 
-## To Reproduce
-Steps to reproduce the behavior:
-1. Run command: `python export.py ...`
-2. See error
+Describe the problem and what you expected instead.
 
-## Expected behavior
-A clear and concise description of what you expected to happen.
+## Reproduction
+
+1. Documentation source key:
+2. Command or action:
+3. Observed result:
 
 ## Environment
-- OS: [e.g., Windows 10, macOS 12, Ubuntu 20.04]
-- Python version: [e.g., 3.10.5]
-- wkhtmltopdf version: [e.g., 0.12.6]
-- Documentation source: [e.g., nextjs, react, v8]
 
-## Error output
-```
-Paste error output here
-```
+- OS:
+- Python version:
+- DocuBundle version or commit:
+- `wkhtmltopdf` version (if PDF output is involved):
 
-## Additional context
-Add any other context about the problem here.
+## Logs
 
+Paste relevant output after removing access tokens, personal data, and other secrets.

@@ -1,261 +1,107 @@
-# DocuBundle 📚
+# DocuBundle
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.7+](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+**Turn developer documentation into portable PDF, HTML, and Markdown exports.**
 
-DocuBundle is an open-source project maintained by Shakya47. It independently continues an earlier documentation-exporter project whose original repository is no longer available. This repository is the home for its current development, releases, and community.
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE)
+[![Python 3.7+](https://img.shields.io/badge/python-3.7%2B-3776ab.svg)](https://www.python.org/)
+[![Issues](https://img.shields.io/github/issues/Shakya47/DocuBundle)](https://github.com/Shakya47/DocuBundle/issues)
 
-DocuBundle exports documentation from sources such as Next.js, React, Angular, TanStack, and V8 to PDF, HTML, and Markdown. It clones documentation repositories, processes Markdown/MDX files, and generates formatted output with images and a table of contents.
+DocuBundle is an open-source project maintained by [Shakya47](https://github.com/Shakya47). It is an independently maintained continuation of a previously published documentation exporter; its original upstream repository is no longer available.
 
-## ✨ Features
+## Get started
 
-- **Multi-Source Support**: Export documentation from multiple sources including Next.js, React, Angular, TanStack Query, V8, and more
-- **Accurate Content Replication**: Clones documentation from GitHub repositories and preserves layout and structure
-- **Image Handling**: Fetches and embeds images from online documentation, ensuring all visual content is retained
-- **Advanced Formatting**: Maintains integrity of code blocks, tables, and special markdown features
-- **Custom PDF Styling**: Generates styled PDF documents with cover pages and detailed table of contents
-- **Extensible Architecture**: Easy to add support for new documentation sources via configuration
-- **Interactive CLI**: User-friendly command-line interface for easy document export
-- **AI-Agent Support**: JSON CLI output and an optional Model Context Protocol (MCP) server
+### Requirements
 
-## Prerequisites
-
-- Python 3.7+
+- Python 3.7 or later
 - Git
-- wkhtmltopdf
+- `wkhtmltopdf` for PDF output only
 
-## Installation
-
-### Step 1: Install wkhtmltopdf
-
-**Windows:**
-
-1. Download the Windows installer from [wkhtmltopdf downloads](https://wkhtmltopdf.org/downloads.html)
-2. Run the installer and install to the default location (usually `C:\Program Files\wkhtmltopdf\`)
-3. The script will automatically detect it if installed to the default location
-4. **Optional:** If installed to a custom location, set the environment variable:
-   ```powershell
-   setx WKHTMLTOPDF_PATH "C:\Path\To\wkhtmltopdf\bin\wkhtmltopdf.exe"
-   ```
-   Then restart your terminal/PowerShell.
-
-**Linux/macOS:**
-
-- Follow the installation instructions on the [wkhtmltopdf downloads page](https://wkhtmltopdf.org/downloads.html)
-- Ensure `wkhtmltopdf` is in your system PATH
-
-### Step 2: Clone the Repository
+### Install
 
 ```bash
-git clone https://github.com/shakya47/docs-downloader.git
-```
-
-- Go into the Directory
-
-```bash
-cd docs-downloader
-```
-
-### Step 3: Install Python Dependencies
-
-```bash
+git clone https://github.com/Shakya47/DocuBundle.git
+cd DocuBundle
 python -m pip install -e .
 ```
 
-## Usage
-
-### Interactive Mode
-
-Run the script in interactive mode to select from available documentation sources:
+### Export
 
 ```bash
-python export.py
+# See configured sources
+docubundle list
+
+# Create the default PDF export
+docubundle nextjs
+
+# Save Markdown without invoking wkhtmltopdf
+docubundle nextjs --save-md --no-pdf
+
+# Save HTML and Markdown without creating a PDF
+docubundle nextjs --save-html --save-md --no-pdf
 ```
 
-This will display a list of available documentation sources and prompt you to select one.
+The legacy `--html` option remains an alias for `--save-html`. Run `docubundle --help` for all options. You can also use `python export.py` from the repository root.
 
-### Command Line Mode
+## AI-agent interfaces
 
-Export a specific documentation source directly:
+The CLI supports non-interactive execution and JSON output:
 
 ```bash
-# Export Next.js documentation
-python export.py nextjs
-
-# Export React documentation
-python export.py react
-
-# Export Angular documentation
-python export.py angular
-
-# Export TanStack Query documentation
-python export.py tanstack
-
-# Export V8 Engine documentation
-python export.py v8
-
-# Export Vite documentation
-python export.py vite
-
-# Export Webpack documentation
-python export.py webpack
-
-# List all available documentation sources
-python export.py list
-
-# Export with HTML output as well
-python export.py nextjs --save-html
-
-# Export with HTML and Markdown output
-python export.py nextjs --save-html --save-md
-
-# Markdown only (skip PDF generation)
-python export.py nextjs --save-md --no-pdf
+docubundle list --json --no-interactive
+docubundle nextjs --save-md --no-pdf --json --no-interactive
 ```
 
-The `--html` alias is also accepted for backwards compatibility.
+JSON goes to standard output; progress and diagnostics go to standard error. Export commands return non-zero exit codes on failure.
 
-### Using DocuBundle with AI Agents
-
-The CLI is provider-neutral and suitable for agents that can run local commands. Use `--no-interactive` to prevent prompts and `--json` to write a machine-readable result to standard output. Progress and diagnostics are written to standard error, and failures return a non-zero exit code. See [AGENTS.md](AGENTS.md) for tool contracts and agent usage.
-
-```bash
-# Get source keys and display names as JSON
-docubundle list --json
-
-# Export without prompts and receive result JSON
-docubundle nextjs --save-html --save-md --no-pdf --json --no-interactive
-```
-
-Install the optional MCP integration with Python 3.10 or later:
+For MCP-compatible clients, install the optional integration with Python 3.10 or later:
 
 ```bash
 python -m pip install -e ".[mcp]"
 python -m src.mcp_server
 ```
 
-Configure an MCP-compatible client to start `python -m src.mcp_server` from the DocuBundle repository directory. The server exposes `list_sources` and `export_documentation` tools over MCP stdio. The export tool clones and reads the configured documentation source, so only run it for sources you trust.
+The stdio server exposes `list_sources` and `export_documentation`. See [AGENTS.md](AGENTS.md) for the machine-readable result shape and operating notes.
 
-### Legacy Script
+## Supported sources
 
-The original `export-docs.py` script is still available for Next.js only:
+Source keys and settings are maintained in [`config/docs-config.json`](config/docs-config.json).
 
-```bash
-python export-docs.py
-```
+| Key | Documentation |
+| --- | --- |
+| `nextjs` | Next.js |
+| `react` | React |
+| `angular` | Angular |
+| `tanstack` | TanStack Query |
+| `tanstack-query` | TanStack Query |
+| `tanstack-router` | TanStack Router |
+| `v8` | V8 |
+| `vite` | Vite |
+| `webpack` | Webpack |
+| `nx` | Nx |
+| `yjs` | Yjs |
+| `xstate` | XState |
+| `ai-ui-sdk` | AI UI SDK |
 
-## Supported Documentation Sources
+## Output notes
 
-- **Next.js** (`nextjs`) - Next.js framework documentation
-- **React** (`react`) - React library documentation
-- **Angular** (`angular`) - Angular framework documentation
-- **TanStack Query** (`tanstack`) - TanStack Query documentation
-- **V8 Engine** (`v8`) - V8 JavaScript engine documentation
-- **Vite** (`vite`) - Vite build tool documentation
-- **Webpack** (`webpack`) - Webpack bundler documentation
-- **Rust-Wasm** (`rust-wasm`) - Rust and Web assembly
+- PDF generation requires `wkhtmltopdf`; use `--no-pdf` for HTML/Markdown-only exports.
+- `--save-html` writes a rendered HTML file. `--save-md` combines the source Markdown/MDX files into one file.
+- Relative Markdown links to files present in the cloned source are rewritten to GitHub links so they remain usable after the files are combined. Unresolved links are left unchanged.
+- Exports clone or update repositories and may access remote images. Only use configured sources you trust.
 
-## Adding New Documentation Sources
-
-To add support for a new documentation source, edit `config/docs-config.json` and add a new entry with the following structure:
-
-```json
-{
-  "your-doc-key": {
-    "name": "Your Documentation Name",
-    "repo_url": "https://github.com/org/repo.git",
-    "branch": "main",
-    "docs_dir": "docs",
-    "image_base_url": null,
-    "image_path_args": "",
-    "version_pattern": "v(\\d+\\.\\d+\\.\\d+)",
-    "online_docs_url": "https://your-docs-url.com",
-    "image_detection_url": null,
-    "change_img_url": false,
-    "use_default_url": false
-  }
-}
-```
-
-The tool will automatically use the base adapter for any new documentation source. For custom image handling or special processing, create a new adapter in `src/adapters/`.
-
-## 📖 Examples
-
-### Export Next.js Documentation
+## Development
 
 ```bash
-python export.py nextjs
+python -m unittest discover -v
+python export.py list --json --no-interactive
 ```
 
-This will:
+The optional web interface is in [`web/`](web/). See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for an overview and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
-1. Clone the Next.js documentation repository
-2. Process all markdown/MDX files
-3. Generate a PDF with cover page and table of contents
-4. Output: `Next.js_Docs_v16.1_2025-12-21.pdf`
+## Project
 
-### Export with HTML Preview
-
-```bash
-python export.py v8 --html
-```
-
-This generates PDF and HTML files, allowing you to preview the content before PDF generation.
-
-## 🐛 Troubleshooting
-
-### wkhtmltopdf Not Found
-
-If you get an error about wkhtmltopdf not being found:
-
-1. **Windows**: Ensure it's installed in the default location or set the `WKHTMLTOPDF_PATH` environment variable
-2. **Linux/macOS**: Ensure it's in your system PATH
-3. Verify installation: `wkhtmltopdf --version`
-
-### Network Errors (ContentNotFoundError)
-
-If you encounter network errors when generating PDFs:
-
-1. Check your internet connection
-2. Verify image URLs are accessible
-3. Try exporting HTML first: `python export.py <doc-key> --save-html`
-4. Some images may need to be downloaded locally first
-
-### Image URLs Not Working
-
-For documentation sources with custom image handling:
-
-- Check the `image_base_url` in `config/docs-config.json`
-- Verify the image paths in the source documentation
-- Create a custom adapter if needed (see `src/adapters/v8_adapter.py` for an example)
-
-## 🤝 Contributing
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-- 🐛 Found a bug? [Open an issue](https://github.com/shakya47/docs-downloader/issues)
-- 💡 Have a feature idea? [Suggest it](https://github.com/shakya47/docs-downloader/issues)
-- 📝 Want to add a new documentation source? Check out [CONTRIBUTING.md](CONTRIBUTING.md)
-
-## 📄 License
-
-DocuBundle is licensed under the [MIT License](LICENSE).
-
-## 🙏 Acknowledgments
-
-- Built with [pdfkit](https://github.com/JazzCore/python-pdfkit) and [wkhtmltopdf](https://wkhtmltopdf.org/)
-- Inspired by the need for offline documentation access
-- Thanks to all [contributors](https://github.com/shakya47/docs-downloader/graphs/contributors)
-
-## 📚 Related Projects
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [React Documentation](https://react.dev)
-- [Angular Documentation](https://angular.dev/overview)
-- [TanStack Query Documentation](https://tanstack.com/query)
-- [V8 Engine Documentation](https://v8.dev/docs)
-
----
-
-Made with ❤️ for developers who love offline documentation
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md)
+- [MIT License](LICENSE)

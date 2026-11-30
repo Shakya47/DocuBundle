@@ -1,17 +1,11 @@
-# Authors
+# Maintainers and attribution
 
 ## Maintainer
 
-- **Shakya47** - Project maintainer and release owner - [Shakya47](https://github.com/shakya47)
+**Shakya47** — project direction and releases ([GitHub profile](https://github.com/Shakya47)).
 
-DocuBundle is an independently maintained continuation of an earlier project. The upstream repository is no longer available; its original author is not identified in this repository.
+DocuBundle is an independently maintained continuation of a previously published documentation exporter. Its original upstream repository is no longer available, and this checkout does not identify the upstream author. This project does not claim authorship of that unavailable upstream work.
 
 ## Contributors
 
-Thank you to all contributors who have helped improve this project!
-
-<!-- Add contributors here as they contribute -->
-
-## How to Add Yourself
-
-If you've contributed to this project, feel free to add yourself to the contributors list by opening a pull request!
+Contributions are credited through the repository's commit history and GitHub contributor list.

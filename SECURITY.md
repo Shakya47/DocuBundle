@@ -1,36 +1,13 @@
-# Security Policy
+# Security
 
-## Supported Versions
+## Reporting a vulnerability
 
-We release patches for security vulnerabilities. Which versions are eligible for receiving such patches depends on the CVSS v3.0 Rating:
+Please report security issues privately. Use [GitHub's private vulnerability reporting](https://github.com/Shakya47/DocuBundle/security/advisories/new) if it is enabled for this repository. If it is unavailable, contact the maintainer through [GitHub](https://github.com/Shakya47) before sharing technical details publicly.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
+Do not include credentials, access tokens, or private user data in reports or issue comments.
 
-## Reporting a Vulnerability
+## Security considerations
 
-If you discover a security vulnerability, please send an email to [shakya47@users.noreply.github.com]. Please include:
+DocuBundle clones configured Git repositories, reads their documentation files, and may retrieve remote images. PDF generation uses `wkhtmltopdf`. Only export sources you trust, keep dependencies current, and review generated files before redistributing them.
 
-- A description of the vulnerability
-- Steps to reproduce the issue
-- Potential impact
-- Suggested fix (if any)
-
-We will acknowledge receipt of your report within 48 hours and provide a more detailed response within 7 days.
-
-## Security Best Practices
-
-When using this tool:
-
-1. **Verify Repository Sources**: Only use trusted documentation repositories
-2. **Review Generated PDFs**: Check generated PDFs before sharing
-3. **Keep Dependencies Updated**: Regularly update Python packages
-4. **Network Security**: Be cautious when the tool accesses external resources
-
-## Known Security Considerations
-
-- The tool clones external Git repositories - ensure you trust the source
-- The tool may download images from external URLs - verify image sources
-- Generated PDFs may contain external links - review before distribution
-
+Security fixes are made against the latest published release or, when no release is available, the `main` branch.

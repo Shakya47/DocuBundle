@@ -1,38 +1,21 @@
-## Description
-Brief description of what this PR does.
+## Summary
 
-## Type of Change
+<!-- What changed and why? -->
+
+## Change type
+
 - [ ] Bug fix
-- [ ] New feature
-- [ ] Documentation update
-- [ ] Performance improvement
-- [ ] Code refactoring
+- [ ] Feature
+- [ ] Documentation
+- [ ] Refactor or maintenance
 
-## Documentation Source (if applicable)
-- [ ] Next.js
-- [ ] React
-- [ ] Angular
-- [ ] TanStack Query
-- [ ] V8 Engine
-- [ ] Other: ___________
+## Validation
 
-## Testing
-- [ ] Tested with at least one documentation source
-- [ ] Verified PDF generation works
-- [ ] Checked that images load correctly
-- [ ] No errors in console
+- [ ] `python -m unittest discover -v`
+- [ ] `python export.py list --json --no-interactive`
+- [ ] `npm run build` in `web/` (if the web interface changed)
+- [ ] Updated relevant documentation
 
-## Checklist
-- [ ] Code follows the project's style guidelines
-- [ ] Self-review completed
-- [ ] Comments added for complex code
-- [ ] Documentation updated (if needed)
-- [ ] CHANGELOG.md updated (if needed)
-- [ ] No new warnings generated
+## Additional context
 
-## Screenshots (if applicable)
-Add screenshots here if your changes affect the UI or output.
-
-## Related Issues
-Closes #(issue number)
-
+<!-- Link issues or include screenshots/output details when useful. -->
