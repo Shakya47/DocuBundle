@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { X, Send, Link as LinkIcon } from 'lucide-react';
 
 const RequestForm = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
   const [url, setUrl] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  if (!isOpen) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
