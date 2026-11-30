@@ -1,0 +1,9 @@
+GitPython
+Markdown
+pdfkit
+PyYAML
+packaging
+tqdm
+beautifulsoup4
+requests
+chardet
