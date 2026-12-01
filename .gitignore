@@ -169,6 +169,7 @@ tanstack-docs/
 v8-docs/
 
 # Generated output files
+/output/
 *.pdf
 *.html
 !web/index.html

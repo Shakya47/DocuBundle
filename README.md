@@ -26,21 +26,28 @@ python -m pip install -e .
 
 ### Export
 
+#### Examples
+
 ```bash
 # See configured sources
 docubundle list
 
-# Create the default PDF export
+# Create the default Markdown export
 docubundle nextjs
 
-# Save Markdown without invoking wkhtmltopdf
-docubundle nextjs --save-md --no-pdf
+# Save PDF explicitly
+docubundle nextjs --save-pdf
 
-# Save HTML and Markdown without creating a PDF
-docubundle nextjs --save-html --save-md --no-pdf
+# Save HTML and Markdown
+docubundle nextjs --save-html --save-md
+
+# Crawl a public documentation section and its nested pages
+docubundle crawl https://posthog.com/handbook
 ```
 
-The legacy `--html` option remains an alias for `--save-html`. Run `docubundle --help` for all options. You can also use `python export.py` from the repository root.
+When no format flag is provided, DocuBundle saves Markdown. Choose any combination of `--save-md`, `--save-html`, and `--save-pdf` to select output formats. Run `docubundle --help` for all options. You can also use `python export.py` from the repository root.
+
+`crawl` follows same-origin links under the requested path, observes the site's `robots.txt`, identifies itself as DocuBundle, and waits between requests. It stops on CAPTCHA/verification pages or access/rate-limit responses; it does not disguise traffic or bypass challenges. Crawls are limited to 200 pages by default (up to 1,000 with `--max-pages`). Each page becomes a Markdown section, with nested URL paths reflected in the generated table of contents.
 
 ## AI-agent interfaces
 
@@ -48,7 +55,7 @@ The CLI supports non-interactive execution and JSON output:
 
 ```bash
 docubundle list --json --no-interactive
-docubundle nextjs --save-md --no-pdf --json --no-interactive
+docubundle nextjs --json --no-interactive
 ```
 
 JSON goes to standard output; progress and diagnostics go to standard error. Export commands return non-zero exit codes on failure.
@@ -60,7 +67,7 @@ python -m pip install -e ".[mcp]"
 python -m src.mcp_server
 ```
 
-The stdio server exposes `list_sources` and `export_documentation`. See [AGENTS.md](AGENTS.md) for the machine-readable result shape and operating notes.
+The stdio server exposes `list_sources`, `export_documentation`, and `crawl_documentation`. The crawl tool follows the same URL scope, robots.txt, request pacing, and verification-stop behavior as the CLI. See [AGENTS.md](AGENTS.md) for the machine-readable result shape and operating notes.
 
 ## Supported sources
 
@@ -84,7 +91,7 @@ Source keys and settings are maintained in [`config/docs-config.json`](config/do
 
 ## Output notes
 
-- PDF generation requires `wkhtmltopdf`; use `--no-pdf` for HTML/Markdown-only exports.
+- Markdown is the default export format. PDF generation is opt-in with `--save-pdf` and requires `wkhtmltopdf`.
 - `--save-html` writes a rendered HTML file. `--save-md` combines the source Markdown/MDX files into one file.
 - Relative Markdown links to files present in the cloned source are rewritten to GitHub links so they remain usable after the files are combined. Unresolved links are left unchanged.
 - Exports clone or update repositories and may access remote images. Only use configured sources you trust.

@@ -38,7 +38,7 @@ class CliTests(unittest.TestCase):
         self.assertFalse(payload["ok"])
         self.assertIn("available_sources", payload)
 
-    def test_markdown_export_can_skip_pdf_generation(self):
+    def test_default_export_is_markdown_without_html_or_pdf(self):
         class FakeAdapter:
             def clone_repository(self):
                 pass
@@ -59,9 +59,7 @@ class CliTests(unittest.TestCase):
                 os.chdir(output_directory)
                 with patch.object(cli, "get_adapter", return_value=FakeAdapter()):
                     with patch("src.cli.export_cli.PDFGenerator") as pdf_generator:
-                        result = cli.export_documentation(
-                            "nextjs", save_md=True, save_pdf=False
-                        )
+                        result = cli.export_documentation("nextjs")
                 pdf_generator.assert_not_called()
             finally:
                 os.chdir(original_directory)
@@ -69,14 +67,80 @@ class CliTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertIn("markdown", result["files"])
 
-    def test_no_pdf_requires_an_alternate_output_before_cloning(self):
-        cli = ExportCLI()
-        with patch.object(cli, "get_adapter") as get_adapter:
-            result = cli.export_documentation("nextjs", save_pdf=False)
+    def test_pdf_output_is_opt_in(self):
+        class FakeAdapter:
+            def clone_repository(self):
+                pass
 
-        self.assertFalse(result["ok"])
-        self.assertIn("--save-html or --save-md", result["error"])
-        get_adapter.assert_not_called()
+            def initialize_image_handler(self):
+                pass
+
+            def process_files(self):
+                return "<html></html>", "", ""
+
+            def get_project_title(self, html_content):
+                return "Example"
+
+            def get_output_filename(self, html_content):
+                return "example.pdf"
+
+        cli = ExportCLI()
+        original_directory = os.getcwd()
+        with tempfile.TemporaryDirectory() as output_directory:
+            try:
+                os.chdir(output_directory)
+                with patch.object(cli, "get_adapter", return_value=FakeAdapter()):
+                    with patch("src.cli.export_cli.is_file_open", return_value=False):
+                        with patch("src.cli.export_cli.PDFGenerator") as pdf_generator:
+                            result = cli.export_documentation(
+                                "nextjs", save_pdf=True
+                            )
+                pdf_generator.return_value.generate_pdf.assert_called_once()
+            finally:
+                os.chdir(original_directory)
+
+        self.assertTrue(result["ok"])
+        self.assertIn("pdf", result["files"])
+        self.assertNotIn("markdown", result["files"])
+
+    def test_cli_has_only_explicit_format_flags(self):
+        result = self.run_cli("--help")
+
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("--save-md", result.stdout)
+        self.assertIn("--save-html", result.stdout)
+        self.assertIn("--save-pdf", result.stdout)
+        self.assertNotIn("--no-pdf", result.stdout)
+        self.assertNotIn("--html,", result.stdout)
+
+    def test_url_crawl_uses_the_existing_markdown_export_pipeline(self):
+        class FakeCrawler:
+            def crawl(self, url, output_dir, max_pages):
+                Path(output_dir, "story.md").write_text(
+                    "---\ntitle: Story\ndescription: A story\n---\n\nOur story.\n",
+                    encoding="utf-8",
+                )
+                return 1
+
+            def close(self):
+                pass
+
+        cli = ExportCLI()
+        original_directory = os.getcwd()
+        with tempfile.TemporaryDirectory() as output_directory:
+            try:
+                os.chdir(output_directory)
+                with patch("src.cli.export_cli.WebCrawler", return_value=FakeCrawler()):
+                    result = cli.export_documentation_from_url(
+                        "https://example.com/handbook",
+                    )
+                markdown_file = Path(result["files"]["markdown"])
+                self.assertIn("Our story.", markdown_file.read_text(encoding="utf-8"))
+            finally:
+                os.chdir(original_directory)
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["pages_crawled"], 1)
 
 
 if __name__ == "__main__":

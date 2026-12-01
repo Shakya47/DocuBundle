@@ -35,9 +35,9 @@ def export_documentation(
     doc_key: str,
     save_html: bool = False,
     save_md: bool = False,
-    save_pdf: bool = True,
+    save_pdf: bool = False,
 ) -> Dict[str, Any]:
-    """Export a source and return status, errors, and generated file paths."""
+    """Export selected formats; defaults to Markdown when none are selected."""
     cli = ExportCLI()
     with _export_lock:
         with redirect_stdout(sys.stderr):
@@ -46,6 +46,28 @@ def export_documentation(
                 export_html=save_html,
                 save_md=save_md,
                 save_pdf=save_pdf,
+            )
+    return result
+
+
+@server.tool()
+def crawl_documentation(
+    url: str,
+    save_html: bool = False,
+    save_md: bool = False,
+    save_pdf: bool = False,
+    max_pages: int = 200,
+) -> Dict[str, Any]:
+    """Crawl and export selected formats; defaults to Markdown."""
+    cli = ExportCLI()
+    with _export_lock:
+        with redirect_stdout(sys.stderr):
+            result = cli.export_documentation_from_url(
+                url,
+                export_html=save_html,
+                save_md=save_md,
+                save_pdf=save_pdf,
+                max_pages=max_pages,
             )
     return result
 

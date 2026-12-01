@@ -5,6 +5,9 @@ import json
 import traceback
 from contextlib import redirect_stdout
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
+import re
 
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
@@ -12,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from src.core.config_loader import DocConfig
 from src.core.pdf_generator import PDFGenerator
 from src.core.file_utils import is_file_open
+from src.core.web_crawler import WebCrawler
+from src.adapters.base_adapter import BaseAdapter
 from src.adapters.nextjs_adapter import NextJSAdapter
 from src.adapters.react_adapter import ReactAdapter
 from src.adapters.angular_adapter import AngularAdapter
@@ -55,85 +60,20 @@ class ExportCLI:
         
         return adapter_class(config, doc_key)
     
-    def export_documentation(self, doc_key, export_html=False, save_md=False, save_pdf=True):
+    def export_documentation(self, doc_key, export_html=False, save_md=False, save_pdf=False):
         """Export documentation for a given source"""
         output_files = {}
-        if not save_pdf and not (export_html or save_md):
-            return {
-                "ok": False,
-                "doc_key": doc_key,
-                "files": output_files,
-                "error": "Select --save-html or --save-md when using --no-pdf.",
-            }
+        export_html, save_md, save_pdf = self._default_export_formats(
+            export_html, save_md, save_pdf
+        )
 
         try:
-            # Get adapter
             adapter = self.get_adapter(doc_key)
-            
-            # Clone repository
             adapter.clone_repository()
-
-            html_all_content = None
-            if export_html or save_pdf:
-                adapter.initialize_image_handler()
-
-                # Process files
-                print("--------------------------------------------------------")
-                print("Converting documentation to HTML...")
-                html_all_content, _, _ = adapter.process_files()
-                print("Converted all documentation to HTML.")
-
-                if export_html:
-                    output_html = f"{doc_key}_output.html"
-                    with open(output_html, 'w', encoding='utf8') as f:
-                        f.write(html_all_content)
-                    output_files["html"] = str(Path(output_html).resolve())
-                    print(f"HTML content exported to: {output_html}")
-
-            # Export combined Markdown if requested
-            if save_md:
-                output_md = f"{doc_key}_output.md"
-                markdown_content = adapter.get_markdown_content()
-                with open(output_md, 'w', encoding='utf8') as f:
-                    f.write(markdown_content)
-                output_files["markdown"] = str(Path(output_md).resolve())
-                print(f"Markdown content exported to: {output_md}")
-
-            if not save_pdf:
-                return {"ok": True, "doc_key": doc_key, "files": output_files}
-            
-            # Generate PDF
-            project_title = adapter.get_project_title(html_all_content)
-            output_pdf = adapter.get_output_filename(html_all_content)
-            
-            # Check if file is open
-            if is_file_open(output_pdf):
-                print(f"\nThe output file '{output_pdf}' is already open in another process.")
-                print("Please close it and try again.")
-                return {
-                    "ok": False,
-                    "doc_key": doc_key,
-                    "files": output_files,
-                    "error": f"The output file '{output_pdf}' is already open.",
-                }
-            
-            # Generate PDF
-            print("--------------------------------------------------------")
-            print("Converting HTML to PDF...")
-            pdf_generator = PDFGenerator()
-            
-            styles_path = Path(__file__).parent.parent.parent / "styles.css"
-            pdf_generator.generate_pdf(
-                html_all_content,
-                output_pdf,
-                project_title,
-                str(styles_path)
+            return self._export_adapter(
+                adapter, doc_key, export_html, save_md, save_pdf, output_files
             )
-            
-            print(f"\n✓ Successfully created: {output_pdf}")
-            output_files["pdf"] = str(Path(output_pdf).resolve())
-            return {"ok": True, "doc_key": doc_key, "files": output_files}
-            
+
         except Exception as e:
             print(f"\n✗ Error: {e}")
             traceback.print_exc()
@@ -143,6 +83,110 @@ class ExportCLI:
                 "files": output_files,
                 "error": str(e),
             }
+
+    def export_documentation_from_url(
+        self, url, export_html=False, save_md=False, save_pdf=False, max_pages=200
+    ):
+        """Crawl and export public documentation under a URL path."""
+        parsed_url = urlsplit(url)
+        path = parsed_url.path.strip("/") or "documentation"
+        doc_key = re.sub(
+            r"[^a-zA-Z0-9_-]+",
+            "_",
+            "{}_{}".format(parsed_url.hostname or "website", path),
+        ).strip("_").lower()
+        output_files = {}
+        export_html, save_md, save_pdf = self._default_export_formats(
+            export_html, save_md, save_pdf
+        )
+
+        crawler = WebCrawler()
+        try:
+            with TemporaryDirectory(prefix="docubundle-crawl-") as source_dir:
+                page_count = crawler.crawl(url, source_dir, max_pages=max_pages)
+                config = {
+                    "name": "{} documentation".format(
+                        (parsed_url.hostname or "Website").replace(".", " ").title()
+                    ),
+                    "docs_dir": "",
+                    "repo_url": url,
+                    "branch": "web",
+                    "change_img_url": False,
+                }
+                adapter = BaseAdapter(config, doc_key)
+                adapter.repo_dir = source_dir
+                result = self._export_adapter(
+                    adapter, doc_key, export_html, save_md, save_pdf, output_files
+                )
+                result["pages_crawled"] = page_count
+                return result
+        except Exception as error:
+            print("\n✗ Error: {}".format(error))
+            traceback.print_exc()
+            return {
+                "ok": False,
+                "doc_key": doc_key,
+                "files": output_files,
+                "error": str(error),
+            }
+        finally:
+            crawler.close()
+
+    @staticmethod
+    def _default_export_formats(export_html, save_md, save_pdf):
+        if not (export_html or save_md or save_pdf):
+            return export_html, True, save_pdf
+        return export_html, save_md, save_pdf
+
+    @staticmethod
+    def _export_adapter(adapter, doc_key, export_html, save_md, save_pdf, output_files):
+        html_all_content = None
+        if export_html or save_pdf:
+            adapter.initialize_image_handler()
+            print("--------------------------------------------------------")
+            print("Converting documentation to HTML...")
+            html_all_content, _, _ = adapter.process_files()
+            print("Converted all documentation to HTML.")
+
+            if export_html:
+                output_html = "{}_output.html".format(doc_key)
+                with open(output_html, "w", encoding="utf8") as output_file:
+                    output_file.write(html_all_content)
+                output_files["html"] = str(Path(output_html).resolve())
+                print("HTML content exported to: {}".format(output_html))
+
+        if save_md:
+            output_md = "{}_output.md".format(doc_key)
+            markdown_content = adapter.get_markdown_content()
+            with open(output_md, "w", encoding="utf8") as output_file:
+                output_file.write(markdown_content)
+            output_files["markdown"] = str(Path(output_md).resolve())
+            print("Markdown content exported to: {}".format(output_md))
+
+        if not save_pdf:
+            return {"ok": True, "doc_key": doc_key, "files": output_files}
+
+        project_title = adapter.get_project_title(html_all_content)
+        output_pdf = adapter.get_output_filename(html_all_content)
+        if is_file_open(output_pdf):
+            print("\nThe output file '{}' is already open.".format(output_pdf))
+            print("Please close it and try again.")
+            return {
+                "ok": False,
+                "doc_key": doc_key,
+                "files": output_files,
+                "error": "The output file '{}' is already open.".format(output_pdf),
+            }
+
+        print("--------------------------------------------------------")
+        print("Converting HTML to PDF...")
+        styles_path = Path(__file__).parent.parent.parent / "styles.css"
+        PDFGenerator().generate_pdf(
+            html_all_content, output_pdf, project_title, str(styles_path)
+        )
+        print("\n✓ Successfully created: {}".format(output_pdf))
+        output_files["pdf"] = str(Path(output_pdf).resolve())
+        return {"ok": True, "doc_key": doc_key, "files": output_files}
     
     def interactive_mode(self):
         """Run in interactive mode"""
@@ -166,10 +210,13 @@ class ExportCLI:
                     doc_name = self.config_loader.get_doc_name(doc_key)
                     
                     print(f"\nYou selected: {doc_name}")
-                    export_html = input("Export HTML as well? (y/n): ").strip().lower() == 'y'
-                    save_md = input("Export Markdown as well? (y/n): ").strip().lower() == 'y'
+                    export_html = input("Save HTML? (y/n): ").strip().lower() == 'y'
+                    save_md = input("Save Markdown? (y/n): ").strip().lower() == 'y'
+                    save_pdf = input("Save PDF? (y/n): ").strip().lower() == 'y'
                     
-                    self.export_documentation(doc_key, export_html, save_md)
+                    self.export_documentation(
+                        doc_key, export_html, save_md, save_pdf
+                    )
                     
                     # Ask if user wants to export another
                     another = input("\nExport another documentation? (y/n): ").strip().lower()
@@ -193,19 +240,27 @@ def main():
     parser = argparse.ArgumentParser(
         prog="docubundle",
         add_help=False,
-        description="Export documentation to PDF, HTML, and Markdown",
+        description="Export documentation to Markdown by default, or select HTML/PDF outputs",
     )
     parser.add_argument("doc_key", nargs="?", help="Documentation source key")
-    parser.add_argument("--html", "--save-html", dest="save_html", action="store_true",
-                        help="Also save the rendered HTML output")
+    parser.add_argument(
+        "crawl_url", nargs="?",
+        help="URL path to crawl when the source key is 'crawl'",
+    )
+    parser.add_argument("--save-html", action="store_true",
+                        help="Save the rendered HTML output")
     parser.add_argument("--save-md", action="store_true",
-                        help="Also save the source documentation as Markdown")
+                        help="Save the source documentation as Markdown")
+    parser.add_argument("--save-pdf", action="store_true",
+                        help="Generate a PDF")
     parser.add_argument("--json", action="store_true",
                         help="Write machine-readable JSON to standard output")
     parser.add_argument("--no-interactive", action="store_true",
                         help="Do not prompt; requires a documentation source or 'list'")
-    parser.add_argument("--no-pdf", action="store_true",
-                        help="Skip PDF generation (requires --save-html or --save-md)")
+    parser.add_argument(
+        "--max-pages", type=int, default=200,
+        help="Maximum pages for a crawl (1-1000; default: 200)",
+    )
     parser.add_argument("-h", "--help", action="help", help="Show this help message and exit")
     args = parser.parse_args()
 
@@ -226,6 +281,33 @@ def main():
         return 0
     else:
         doc_key = args.doc_key.lower()
+        if doc_key == "crawl":
+            if not args.crawl_url:
+                parser.error("'crawl' requires a URL path")
+            if not 1 <= args.max_pages <= 1000:
+                parser.error("--max-pages must be between 1 and 1000")
+            if args.json:
+                with redirect_stdout(sys.stderr):
+                    result = cli.export_documentation_from_url(
+                        args.crawl_url,
+                        export_html=args.save_html,
+                        save_md=args.save_md,
+                        save_pdf=args.save_pdf,
+                        max_pages=args.max_pages,
+                    )
+                print(json.dumps(result))
+            else:
+                result = cli.export_documentation_from_url(
+                    args.crawl_url,
+                    export_html=args.save_html,
+                    save_md=args.save_md,
+                    save_pdf=args.save_pdf,
+                    max_pages=args.max_pages,
+                )
+            return 0 if result["ok"] else 1
+        if args.crawl_url:
+            parser.error("A URL is only accepted after the 'crawl' command")
+
         available_docs = cli.config_loader.list_available_docs()
         if doc_key not in available_docs:
             error = {
@@ -246,7 +328,7 @@ def main():
                     doc_key,
                     export_html=args.save_html,
                     save_md=args.save_md,
-                    save_pdf=not args.no_pdf,
+                    save_pdf=args.save_pdf,
                 )
             print(json.dumps(result))
         else:
@@ -254,7 +336,7 @@ def main():
                 doc_key,
                 export_html=args.save_html,
                 save_md=args.save_md,
-                save_pdf=not args.no_pdf,
+                save_pdf=args.save_pdf,
             )
         return 0 if result["ok"] else 1
 

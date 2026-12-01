@@ -9,7 +9,8 @@ Notable changes to DocuBundle are recorded here. Entries are grouped by release;
 - JSON and non-interactive CLI modes for automation.
 - Optional MCP stdio server for AI-agent clients.
 - Markdown export with source-relative links rewritten when their targets exist in the clone.
-- HTML and Markdown output flags, with `--no-pdf` for exports that do not need PDF generation.
+- Public website-path crawling with same-origin link discovery and nested-path contents.
+- Explicit `--save-md`, `--save-html`, and `--save-pdf` format flags; Markdown is the default.
 
 ### Changed
 

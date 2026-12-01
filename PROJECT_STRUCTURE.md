@@ -21,7 +21,7 @@ styles.css                PDF styling
 1. [`DocConfig`](src/core/config_loader.py) loads source definitions.
 2. An adapter clones or updates the configured repository and identifies documentation files.
 3. Core processors handle Markdown/MDX, frontmatter, and image references.
-4. The CLI writes requested HTML/Markdown outputs and generates a PDF unless `--no-pdf` is set.
+4. The CLI writes Markdown by default and generates HTML/PDF only when their save flags are selected.
 5. The MCP server exposes source listing and export through the same CLI service.
 
 Most sources work with [`BaseAdapter`](src/adapters/base_adapter.py). Add a specialized adapter only when a source requires behavior the base adapter cannot provide. For setup and checks, see [CONTRIBUTING.md](CONTRIBUTING.md).
