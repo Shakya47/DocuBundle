@@ -170,6 +170,7 @@ v8-docs/
 
 # Generated output files
 /output/
+/architecture_specs/
 *.pdf
 *.html
 !web/index.html

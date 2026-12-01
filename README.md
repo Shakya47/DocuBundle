@@ -103,7 +103,7 @@ python -m unittest discover -v
 python export.py list --json --no-interactive
 ```
 
-The optional web interface is in [`web/`](web/). See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for an overview and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+The static GitHub Pages site is in [`web/`](web/). It uses plain HTML and CSS with no frontend build dependencies. See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for an overview and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
 ## Project
 

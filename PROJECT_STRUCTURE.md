@@ -11,7 +11,7 @@ src/core/                 Cloning, file handling, Markdown, images, and PDF
 src/cli/                  Interactive and automation-friendly CLI
 src/mcp_server.py         Optional MCP stdio server
 tests/                    Focused Python tests
-web/                      Optional React interface
+web/                      Static GitHub Pages project site (HTML/CSS)
 export.py                 CLI entry point
 styles.css                PDF styling
 ```

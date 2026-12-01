@@ -1,18 +1,12 @@
-# Web interface
+# DocuBundle project site
 
-The `web/` directory contains DocuBundle's optional React interface, built with Vite. The Python CLI and MCP server do not depend on it.
+The `web/` directory contains the static project landing page. It uses plain HTML and CSS and has no build step or runtime dependencies.
 
 ## Local development
 
 ```bash
-npm ci
-npm run dev
+# Run from the repository root.
+python3 -m http.server 8000 --directory web
 ```
 
-Create a production build with:
-
-```bash
-npm run build
-```
-
-The interface uses the static source list in `src/data/docs.json`; it is separate from the Python export pipeline.
+Open `http://localhost:8000` to preview it. GitHub Pages deploys the `web/` directory from the `main` branch through `.github/workflows/pages.yml`. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
